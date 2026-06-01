@@ -1,0 +1,1503 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Book Notes Inbox</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --bg: #f6f4ef;
+        --surface: #ffffff;
+        --surface-soft: #fbfaf7;
+        --ink: #211f1a;
+        --muted: #6f6a60;
+        --line: #ded8cb;
+        --line-strong: #c9c0ae;
+        --accent: #206a5d;
+        --accent-strong: #164d43;
+        --accent-soft: #e2f0eb;
+        --gold: #9a6a16;
+        --rose: #a3444e;
+        --blue: #315f8c;
+        --shadow: 0 18px 45px rgba(42, 35, 22, 0.1);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background:
+          linear-gradient(180deg, rgba(255, 255, 255, 0.9), rgba(246, 244, 239, 0.92)),
+          radial-gradient(circle at top left, rgba(32, 106, 93, 0.16), transparent 34rem);
+        color: var(--ink);
+        font-family:
+          Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+          "PingFang SC", "Microsoft YaHei", sans-serif;
+        letter-spacing: 0;
+      }
+
+      button,
+      input,
+      textarea,
+      select {
+        font: inherit;
+      }
+
+      button {
+        border: 0;
+        cursor: pointer;
+      }
+
+      .app-shell {
+        display: grid;
+        grid-template-columns: 248px minmax(0, 1fr);
+        min-height: 100vh;
+      }
+
+      .sidebar {
+        border-right: 1px solid var(--line);
+        background: rgba(255, 255, 255, 0.74);
+        padding: 22px 18px;
+        position: sticky;
+        top: 0;
+        height: 100vh;
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 26px;
+      }
+
+      .brand-mark {
+        display: grid;
+        place-items: center;
+        width: 38px;
+        height: 38px;
+        border-radius: 8px;
+        background: var(--accent);
+        color: #fff;
+        font-weight: 760;
+      }
+
+      .brand h1 {
+        margin: 0;
+        font-size: 18px;
+        line-height: 1.2;
+      }
+
+      .brand p {
+        margin: 3px 0 0;
+        color: var(--muted);
+        font-size: 12px;
+      }
+
+      .nav-stack,
+      .source-stack {
+        display: grid;
+        gap: 8px;
+      }
+
+      .nav-button,
+      .source-button {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        width: 100%;
+        min-height: 40px;
+        padding: 9px 10px;
+        border-radius: 8px;
+        color: var(--ink);
+        background: transparent;
+        text-align: left;
+      }
+
+      .nav-button.active,
+      .source-button.active {
+        background: var(--accent-soft);
+        color: var(--accent-strong);
+        font-weight: 700;
+      }
+
+      .nav-button span:first-child,
+      .source-button span:first-child {
+        overflow-wrap: anywhere;
+      }
+
+      .side-section {
+        margin-top: 24px;
+      }
+
+      .side-title {
+        margin: 0 0 9px;
+        color: var(--muted);
+        font-size: 12px;
+        font-weight: 700;
+        text-transform: uppercase;
+      }
+
+      .stats {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+        margin-top: 24px;
+      }
+
+      .stat {
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 10px;
+        background: var(--surface-soft);
+      }
+
+      .stat strong {
+        display: block;
+        font-size: 20px;
+      }
+
+      .stat span {
+        color: var(--muted);
+        font-size: 12px;
+      }
+
+      main {
+        min-width: 0;
+        padding: 24px;
+      }
+
+      .topbar {
+        display: flex;
+        justify-content: space-between;
+        gap: 16px;
+        align-items: flex-start;
+        margin-bottom: 20px;
+      }
+
+      .page-title {
+        margin: 0;
+        font-size: clamp(28px, 5vw, 44px);
+        line-height: 1.04;
+        max-width: 760px;
+      }
+
+      .page-subtitle {
+        margin: 10px 0 0;
+        max-width: 780px;
+        color: var(--muted);
+        line-height: 1.7;
+      }
+
+      .toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+        gap: 8px;
+      }
+
+      .grid {
+        display: grid;
+        grid-template-columns: minmax(340px, 0.92fr) minmax(360px, 1.08fr);
+        gap: 18px;
+        align-items: start;
+      }
+
+      .panel {
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: rgba(255, 255, 255, 0.9);
+        box-shadow: var(--shadow);
+      }
+
+      .panel-header {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        align-items: center;
+        padding: 16px 18px;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .panel-title {
+        margin: 0;
+        font-size: 17px;
+      }
+
+      .panel-body {
+        padding: 18px;
+      }
+
+      .form-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+      }
+
+      .field {
+        display: grid;
+        gap: 7px;
+      }
+
+      .field.full {
+        grid-column: 1 / -1;
+      }
+
+      label {
+        color: var(--muted);
+        font-size: 13px;
+        font-weight: 650;
+      }
+
+      input,
+      textarea,
+      select {
+        width: 100%;
+        border: 1px solid var(--line-strong);
+        border-radius: 8px;
+        background: #fff;
+        color: var(--ink);
+        padding: 10px 11px;
+        outline: none;
+      }
+
+      input:focus,
+      textarea:focus,
+      select:focus {
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px rgba(32, 106, 93, 0.16);
+      }
+
+      textarea {
+        min-height: 210px;
+        resize: vertical;
+        line-height: 1.6;
+      }
+
+      .drop-zone {
+        display: grid;
+        place-items: center;
+        min-height: 160px;
+        border: 1.5px dashed var(--line-strong);
+        border-radius: 8px;
+        background: var(--surface-soft);
+        padding: 18px;
+        text-align: center;
+      }
+
+      .drop-zone strong {
+        display: block;
+        margin-bottom: 6px;
+      }
+
+      .drop-zone p {
+        margin: 0;
+        color: var(--muted);
+        line-height: 1.6;
+      }
+
+      .drop-zone input {
+        margin-top: 12px;
+        max-width: 320px;
+      }
+
+      .preview {
+        display: none;
+        margin-top: 12px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        overflow: hidden;
+        background: #111;
+      }
+
+      .preview img {
+        display: block;
+        width: 100%;
+        max-height: 380px;
+        object-fit: contain;
+      }
+
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 14px;
+      }
+
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        min-height: 38px;
+        border-radius: 8px;
+        padding: 9px 12px;
+        background: #ece7db;
+        color: var(--ink);
+        font-weight: 700;
+      }
+
+      .btn.primary {
+        background: var(--accent);
+        color: #fff;
+      }
+
+      .btn.primary:hover {
+        background: var(--accent-strong);
+      }
+
+      .btn.danger {
+        background: #f2d9d9;
+        color: #7e2630;
+      }
+
+      .btn.ghost {
+        background: transparent;
+        border: 1px solid var(--line-strong);
+      }
+
+      .btn:disabled {
+        cursor: not-allowed;
+        opacity: 0.48;
+      }
+
+      .candidate-list,
+      .note-list {
+        display: grid;
+        gap: 10px;
+      }
+
+      .candidate,
+      .note-card {
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--surface);
+        padding: 13px;
+      }
+
+      .candidate {
+        display: grid;
+        grid-template-columns: 24px 1fr;
+        gap: 10px;
+      }
+
+      .candidate input {
+        width: 18px;
+        height: 18px;
+        margin-top: 4px;
+      }
+
+      .quote {
+        margin: 0;
+        line-height: 1.72;
+      }
+
+      .meta-line {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 7px;
+        margin-top: 10px;
+      }
+
+      .pill {
+        display: inline-flex;
+        align-items: center;
+        min-height: 24px;
+        border-radius: 999px;
+        padding: 3px 8px;
+        background: #f1eee7;
+        color: var(--muted);
+        font-size: 12px;
+        font-weight: 650;
+      }
+
+      .pill.score-high {
+        background: var(--accent-soft);
+        color: var(--accent-strong);
+      }
+
+      .pill.source-paper {
+        background: #f3e4d2;
+        color: var(--gold);
+      }
+
+      .pill.source-ebook {
+        background: #dce9f5;
+        color: var(--blue);
+      }
+
+      .pill.source-weread {
+        background: #f1dfe1;
+        color: var(--rose);
+      }
+
+      .empty {
+        border: 1px dashed var(--line-strong);
+        border-radius: 8px;
+        background: var(--surface-soft);
+        color: var(--muted);
+        padding: 18px;
+        line-height: 1.7;
+      }
+
+      .filters {
+        display: grid;
+        grid-template-columns: 1fr 150px;
+        gap: 10px;
+        margin-bottom: 12px;
+      }
+
+      .export-box {
+        display: grid;
+        gap: 10px;
+      }
+
+      .export-box textarea {
+        min-height: 250px;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-size: 13px;
+      }
+
+      .toast {
+        position: fixed;
+        right: 18px;
+        bottom: 18px;
+        display: none;
+        max-width: min(420px, calc(100vw - 36px));
+        border-radius: 8px;
+        background: #1f2a27;
+        color: #fff;
+        padding: 12px 14px;
+        box-shadow: 0 18px 45px rgba(0, 0, 0, 0.2);
+        line-height: 1.5;
+        z-index: 20;
+      }
+
+      .toast.show {
+        display: block;
+      }
+
+      .hidden {
+        display: none !important;
+      }
+
+      @media (max-width: 1040px) {
+        .app-shell {
+          grid-template-columns: 1fr;
+        }
+
+        .sidebar {
+          position: static;
+          height: auto;
+          border-right: 0;
+          border-bottom: 1px solid var(--line);
+          padding: 14px 16px;
+        }
+
+        .brand {
+          margin-bottom: 14px;
+        }
+
+        .nav-stack {
+          grid-template-columns: repeat(4, minmax(0, 1fr));
+        }
+
+        .nav-button {
+          align-items: flex-start;
+          flex-direction: column;
+          min-height: 54px;
+          font-size: 13px;
+        }
+
+        .side-section {
+          margin-top: 14px;
+        }
+
+        .source-stack {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+
+        .source-button {
+          align-items: flex-start;
+          flex-direction: column;
+          min-height: 58px;
+          font-size: 13px;
+        }
+
+        .stats {
+          margin-top: 12px;
+        }
+
+        .grid {
+          grid-template-columns: 1fr;
+        }
+
+        .topbar {
+          flex-direction: column;
+        }
+
+        .toolbar {
+          justify-content: flex-start;
+        }
+      }
+
+      @media (max-width: 640px) {
+        main {
+          padding: 16px;
+        }
+
+        .nav-stack,
+        .source-stack {
+          grid-template-columns: 1fr 1fr;
+        }
+
+        .source-stack .source-button:first-child {
+          grid-column: 1 / -1;
+        }
+
+        .stats {
+          display: none;
+        }
+
+        .form-grid,
+        .filters {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="brand-mark">BN</div>
+          <div>
+            <h1>Book Notes Inbox</h1>
+            <p>纸书、电子书、微信读书统一入口</p>
+          </div>
+        </div>
+
+        <nav class="nav-stack" aria-label="主导航">
+          <button class="nav-button active" data-view="capture">
+            <span>收集与确认</span>
+            <span id="pendingCount">0</span>
+          </button>
+          <button class="nav-button" data-view="library">
+            <span>摘录库</span>
+            <span id="noteCount">0</span>
+          </button>
+          <button class="nav-button" data-view="export">
+            <span>同步导出</span>
+            <span>MD</span>
+          </button>
+          <button class="nav-button" data-view="settings">
+            <span>设置</span>
+            <span>API</span>
+          </button>
+        </nav>
+
+        <section class="side-section">
+          <p class="side-title">来源</p>
+          <div class="source-stack">
+            <button class="source-button active" data-source="paper">
+              <span>纸质书照片</span>
+              <span class="pill source-paper">OCR</span>
+            </button>
+            <button class="source-button" data-source="ebook">
+              <span>电子书摘录</span>
+              <span class="pill source-ebook">TXT</span>
+            </button>
+            <button class="source-button" data-source="weread">
+              <span>微信读书</span>
+              <span class="pill source-weread">导入</span>
+            </button>
+          </div>
+        </section>
+
+        <div class="stats">
+          <div class="stat">
+            <strong id="bookStat">0</strong>
+            <span>本书</span>
+          </div>
+          <div class="stat">
+            <strong id="todayStat">0</strong>
+            <span>今日新增</span>
+          </div>
+        </div>
+      </aside>
+
+      <main>
+        <div class="topbar">
+          <div>
+            <h2 class="page-title">把每一次划线变成可沉淀的知识条目</h2>
+            <p class="page-subtitle">
+              导入 TXT、微信读书摘录或纸质书照片，先生成候选内容，再按书籍、页码、标签保存，最后同步到 Obsidian 与 Flomo。
+            </p>
+          </div>
+          <div class="toolbar">
+            <button class="btn ghost" id="loadDemoBtn">载入示例</button>
+            <button class="btn danger" id="clearBtn">清空数据</button>
+          </div>
+        </div>
+
+        <section id="captureView" class="view">
+          <div class="grid">
+            <section class="panel">
+              <div class="panel-header">
+                <h3 class="panel-title">导入</h3>
+                <span class="pill" id="sourceLabel">纸质书照片</span>
+              </div>
+              <div class="panel-body">
+                <div class="form-grid">
+                  <div class="field">
+                    <label for="bookTitle">书名</label>
+                    <input id="bookTitle" placeholder="例如：置身事内" />
+                  </div>
+                  <div class="field">
+                    <label for="author">作者</label>
+                    <input id="author" placeholder="可选" />
+                  </div>
+                  <div class="field">
+                    <label for="page">页码 / 位置</label>
+                    <input id="page" placeholder="例如：p.132 / 12%" />
+                  </div>
+                  <div class="field">
+                    <label for="chapter">章节</label>
+                    <input id="chapter" placeholder="可选" />
+                  </div>
+                  <div class="field full">
+                    <label for="tags">标签</label>
+                    <input id="tags" placeholder="用逗号分隔，例如：经济学, 城市, 可复用" />
+                  </div>
+                </div>
+
+                <div class="field full" style="margin-top: 14px">
+                  <label for="fileInput">文件</label>
+                  <div class="drop-zone" id="dropZone">
+                    <div>
+                      <strong>拖入图片、TXT 或 Markdown</strong>
+                      <p>图片会保留为证据；TXT/Markdown 会自动读取文本。当前版本支持手动粘贴 OCR 结果，后续可接视觉 OCR 服务。</p>
+                      <input id="fileInput" type="file" accept="image/*,.txt,.md,.markdown,text/plain" />
+                    </div>
+                  </div>
+                  <div class="preview" id="imagePreview">
+                    <img alt="上传的书页照片预览" id="previewImg" />
+                  </div>
+                </div>
+
+                <div class="field full" style="margin-top: 14px">
+                  <label for="rawText">原始摘录 / OCR 文本</label>
+                  <textarea id="rawText" placeholder="粘贴电子书摘录、微信读书导出内容，或纸质书照片 OCR 后的全文。"></textarea>
+                </div>
+
+                <div class="actions">
+                  <button class="btn" id="runOcrBtn">调用 OCR Endpoint</button>
+                  <button class="btn primary" id="extractBtn">生成候选摘录</button>
+                  <button class="btn" id="saveFullBtn">保存全文为一条</button>
+                  <button class="btn ghost" id="resetImportBtn">重置导入</button>
+                </div>
+              </div>
+            </section>
+
+            <section class="panel">
+              <div class="panel-header">
+                <h3 class="panel-title">候选摘录</h3>
+                <span class="pill" id="candidateMeta">等待导入</span>
+              </div>
+              <div class="panel-body">
+                <div id="candidateList" class="candidate-list">
+                  <div class="empty">
+                    粘贴或导入文本后，系统会按句子长度、观点密度、历史偏好相似度生成候选。你只需要勾选值得保存的片段。
+                  </div>
+                </div>
+                <div class="actions">
+                  <button class="btn primary" id="saveSelectedBtn" disabled>保存选中</button>
+                  <button class="btn" id="selectAllBtn" disabled>全选</button>
+                  <button class="btn ghost" id="selectHighBtn" disabled>只选高分</button>
+                </div>
+              </div>
+            </section>
+          </div>
+        </section>
+
+        <section id="libraryView" class="view hidden">
+          <section class="panel">
+            <div class="panel-header">
+              <h3 class="panel-title">摘录库</h3>
+              <span class="pill" id="libraryMeta">0 条</span>
+            </div>
+            <div class="panel-body">
+              <div class="filters">
+                <input id="searchInput" placeholder="搜索书名、作者、摘录或标签" />
+                <select id="sourceFilter">
+                  <option value="all">全部来源</option>
+                  <option value="paper">纸质书</option>
+                  <option value="ebook">电子书</option>
+                  <option value="weread">微信读书</option>
+                </select>
+              </div>
+              <div id="noteList" class="note-list"></div>
+            </div>
+          </section>
+        </section>
+
+        <section id="exportView" class="view hidden">
+          <div class="grid">
+            <section class="panel">
+              <div class="panel-header">
+                <h3 class="panel-title">Obsidian Markdown</h3>
+                <span class="pill">本地优先</span>
+              </div>
+              <div class="panel-body export-box">
+                <textarea id="markdownOutput" readonly></textarea>
+                <div class="actions">
+                  <button class="btn primary" id="copyMarkdownBtn">复制 Markdown</button>
+                  <button class="btn" id="downloadMarkdownBtn">下载 .md</button>
+                </div>
+              </div>
+            </section>
+
+            <section class="panel">
+              <div class="panel-header">
+                <h3 class="panel-title">Flomo 推送</h3>
+                <span class="pill">Webhook</span>
+              </div>
+              <div class="panel-body">
+                <p class="empty">
+                  在设置里填入 Flomo 的 incoming webhook 后，可以把全部摘录批量推送。浏览器跨域策略可能阻止直连，后续桌面版或后端服务可以稳定处理。
+                </p>
+                <div class="actions">
+                  <button class="btn primary" id="sendFlomoBtn">推送全部到 Flomo</button>
+                  <button class="btn" id="copyFlomoBtn">复制 Flomo 文本</button>
+                </div>
+              </div>
+            </section>
+          </div>
+        </section>
+
+        <section id="settingsView" class="view hidden">
+          <section class="panel">
+            <div class="panel-header">
+              <h3 class="panel-title">设置</h3>
+              <span class="pill">LocalStorage</span>
+            </div>
+            <div class="panel-body">
+              <div class="form-grid">
+                <div class="field full">
+                  <label for="flomoWebhook">Flomo incoming webhook</label>
+                  <input id="flomoWebhook" placeholder="https://flomoapp.com/iwh/..." />
+                </div>
+                <div class="field full">
+                  <label for="obsidianFolder">Obsidian 目标目录</label>
+                  <input id="obsidianFolder" placeholder="例如：Reading/Inbox（当前用于 Markdown frontmatter）" />
+                </div>
+                <div class="field full">
+                  <label for="ocrEndpoint">OCR / Vision Endpoint</label>
+                  <input id="ocrEndpoint" placeholder="预留：后端服务地址，例如 http://localhost:8787/ocr" />
+                </div>
+              </div>
+              <div class="actions">
+                <button class="btn primary" id="saveSettingsBtn">保存设置</button>
+              </div>
+            </div>
+          </section>
+        </section>
+      </main>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script>
+      const STORAGE_KEY = "book-notes-inbox:v1";
+
+      const sourceNames = {
+        paper: "纸质书照片",
+        ebook: "电子书摘录",
+        weread: "微信读书",
+      };
+
+      const sourceClass = {
+        paper: "source-paper",
+        ebook: "source-ebook",
+        weread: "source-weread",
+      };
+
+      const defaultState = {
+        activeView: "capture",
+        activeSource: "paper",
+        candidates: [],
+        imageDataUrl: "",
+        notes: [],
+        settings: {
+          flomoWebhook: "",
+          obsidianFolder: "Reading/Inbox",
+          ocrEndpoint: "",
+        },
+      };
+
+      let state = loadState();
+
+      const els = {
+        navButtons: document.querySelectorAll(".nav-button"),
+        sourceButtons: document.querySelectorAll(".source-button"),
+        views: document.querySelectorAll(".view"),
+        sourceLabel: document.getElementById("sourceLabel"),
+        pendingCount: document.getElementById("pendingCount"),
+        noteCount: document.getElementById("noteCount"),
+        bookStat: document.getElementById("bookStat"),
+        todayStat: document.getElementById("todayStat"),
+        bookTitle: document.getElementById("bookTitle"),
+        author: document.getElementById("author"),
+        page: document.getElementById("page"),
+        chapter: document.getElementById("chapter"),
+        tags: document.getElementById("tags"),
+        rawText: document.getElementById("rawText"),
+        fileInput: document.getElementById("fileInput"),
+        imagePreview: document.getElementById("imagePreview"),
+        previewImg: document.getElementById("previewImg"),
+        candidateList: document.getElementById("candidateList"),
+        candidateMeta: document.getElementById("candidateMeta"),
+        extractBtn: document.getElementById("extractBtn"),
+        saveFullBtn: document.getElementById("saveFullBtn"),
+        saveSelectedBtn: document.getElementById("saveSelectedBtn"),
+        selectAllBtn: document.getElementById("selectAllBtn"),
+        selectHighBtn: document.getElementById("selectHighBtn"),
+        resetImportBtn: document.getElementById("resetImportBtn"),
+        runOcrBtn: document.getElementById("runOcrBtn"),
+        loadDemoBtn: document.getElementById("loadDemoBtn"),
+        clearBtn: document.getElementById("clearBtn"),
+        searchInput: document.getElementById("searchInput"),
+        sourceFilter: document.getElementById("sourceFilter"),
+        noteList: document.getElementById("noteList"),
+        libraryMeta: document.getElementById("libraryMeta"),
+        markdownOutput: document.getElementById("markdownOutput"),
+        copyMarkdownBtn: document.getElementById("copyMarkdownBtn"),
+        downloadMarkdownBtn: document.getElementById("downloadMarkdownBtn"),
+        sendFlomoBtn: document.getElementById("sendFlomoBtn"),
+        copyFlomoBtn: document.getElementById("copyFlomoBtn"),
+        flomoWebhook: document.getElementById("flomoWebhook"),
+        obsidianFolder: document.getElementById("obsidianFolder"),
+        ocrEndpoint: document.getElementById("ocrEndpoint"),
+        saveSettingsBtn: document.getElementById("saveSettingsBtn"),
+        toast: document.getElementById("toast"),
+      };
+
+      function loadState() {
+        try {
+          const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+          return saved ? { ...defaultState, ...saved } : structuredClone(defaultState);
+        } catch {
+          return structuredClone(defaultState);
+        }
+      }
+
+      function saveState() {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      }
+
+      function uid() {
+        return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 9)}`;
+      }
+
+      function showToast(message) {
+        els.toast.textContent = message;
+        els.toast.classList.add("show");
+        window.clearTimeout(showToast.timer);
+        showToast.timer = window.setTimeout(() => els.toast.classList.remove("show"), 3000);
+      }
+
+      function escapeHtml(value) {
+        return String(value)
+          .replaceAll("&", "&amp;")
+          .replaceAll("<", "&lt;")
+          .replaceAll(">", "&gt;")
+          .replaceAll('"', "&quot;");
+      }
+
+      function setActiveView(view) {
+        state.activeView = view;
+        saveState();
+        render();
+      }
+
+      function setActiveSource(source) {
+        state.activeSource = source;
+        state.candidates = [];
+        saveState();
+        render();
+      }
+
+      function parseTags(value) {
+        return value
+          .split(/[,，#]/)
+          .map((tag) => tag.trim())
+          .filter(Boolean);
+      }
+
+      function getImportMeta() {
+        return {
+          bookTitle: els.bookTitle.value.trim() || "未命名书籍",
+          author: els.author.value.trim(),
+          page: els.page.value.trim(),
+          chapter: els.chapter.value.trim(),
+          tags: parseTags(els.tags.value),
+          source: state.activeSource,
+        };
+      }
+
+      function normalizeText(text) {
+        return text
+          .replace(/\r/g, "\n")
+          .replace(/[ \t]+/g, " ")
+          .replace(/\n{3,}/g, "\n\n")
+          .trim();
+      }
+
+      function splitIntoUnits(text) {
+        const normalized = normalizeText(text);
+        if (!normalized) return [];
+
+        const paragraphs = normalized
+          .split(/\n{2,}/)
+          .map((item) => item.trim())
+          .filter(Boolean);
+
+        const units = [];
+        for (const paragraph of paragraphs) {
+          if (paragraph.length <= 140) {
+            units.push(paragraph);
+            continue;
+          }
+          const sentences = paragraph
+            .split(/(?<=[。！？!?；;])\s*/)
+            .map((item) => item.trim())
+            .filter(Boolean);
+          units.push(...sentences);
+        }
+
+        return [...new Set(units)]
+          .map((item) => item.replace(/^\s*[-*•\d.、]+/, "").trim())
+          .filter((item) => item.length >= 8);
+      }
+
+      function tokenize(text) {
+        const zh = text.match(/[\u4e00-\u9fa5]{2,}/g) || [];
+        const en = text.toLowerCase().match(/[a-z][a-z-]{2,}/g) || [];
+        return [...zh, ...en].flatMap((token) => {
+          if (/[\u4e00-\u9fa5]/.test(token) && token.length > 4) {
+            const chunks = [];
+            for (let i = 0; i <= token.length - 2; i += 1) chunks.push(token.slice(i, i + 2));
+            return chunks;
+          }
+          return [token];
+        });
+      }
+
+      function buildPreferenceTokens() {
+        const counts = new Map();
+        for (const note of state.notes) {
+          for (const token of tokenize(`${note.quote} ${note.tags.join(" ")}`)) {
+            counts.set(token, (counts.get(token) || 0) + 1);
+          }
+        }
+        return counts;
+      }
+
+      function scoreUnit(unit, preferenceTokens) {
+        const compactLength = unit.replace(/\s/g, "").length;
+        const idealLength = compactLength >= 24 && compactLength <= 115 ? 26 : 0;
+        const longPenalty = compactLength > 180 ? -22 : 0;
+        const shortPenalty = compactLength < 16 ? -18 : 0;
+        const densitySignals = [
+          "因为",
+          "因此",
+          "所以",
+          "但是",
+          "然而",
+          "不是",
+          "而是",
+          "本质",
+          "关键",
+          "意味着",
+          "事实上",
+          "问题在于",
+          "换句话说",
+          "the",
+          "because",
+          "however",
+        ];
+        const densityScore = densitySignals.reduce(
+          (score, signal) => score + (unit.includes(signal) ? 6 : 0),
+          0,
+        );
+        const quoteShape = /[：:「」“”]/.test(unit) ? 4 : 0;
+        const noisePenalty = /^(第[一二三四五六七八九十\d]+章|Chapter\s+\d+|\d+)$/.test(unit)
+          ? -35
+          : 0;
+        const digitPenalty = (unit.match(/\d/g) || []).length > compactLength * 0.35 ? -18 : 0;
+        const tokens = tokenize(unit);
+        const preferenceScore = tokens.reduce(
+          (score, token) => score + Math.min(preferenceTokens.get(token) || 0, 4),
+          0,
+        );
+        return Math.max(
+          0,
+          Math.min(100, 36 + idealLength + longPenalty + shortPenalty + densityScore + quoteShape + noisePenalty + digitPenalty + preferenceScore),
+        );
+      }
+
+      function generateCandidates() {
+        const raw = els.rawText.value;
+        const preferenceTokens = buildPreferenceTokens();
+        const candidates = splitIntoUnits(raw)
+          .map((quote) => ({
+            id: uid(),
+            quote,
+            score: scoreUnit(quote, preferenceTokens),
+            selected: false,
+          }))
+          .filter((item) => item.score >= 32)
+          .sort((a, b) => b.score - a.score)
+          .slice(0, 16);
+
+        const selectedCount = Math.min(5, candidates.length);
+        for (let i = 0; i < selectedCount; i += 1) {
+          candidates[i].selected = candidates[i].score >= 58 || i < 3;
+        }
+
+        state.candidates = candidates;
+        saveState();
+        renderCandidates();
+        renderStats();
+        showToast(candidates.length ? `生成了 ${candidates.length} 条候选摘录` : "没有找到合适的候选，请补充 OCR 文本或保存全文");
+      }
+
+      function addNotesFromQuotes(quotes) {
+        const meta = getImportMeta();
+        const now = new Date().toISOString();
+        const notes = quotes.map((quote) => ({
+          id: uid(),
+          ...meta,
+          quote: normalizeText(quote),
+          note: "",
+          imageDataUrl: state.imageDataUrl,
+          createdAt: now,
+          syncedToFlomo: false,
+        }));
+        state.notes = [...notes, ...state.notes];
+        state.candidates = [];
+        saveState();
+        render();
+        showToast(`已保存 ${notes.length} 条摘录`);
+      }
+
+      function saveSelectedCandidates() {
+        const selected = state.candidates.filter((item) => item.selected);
+        if (!selected.length) {
+          showToast("请先选择候选摘录");
+          return;
+        }
+        addNotesFromQuotes(selected.map((item) => item.quote));
+      }
+
+      function saveFullText() {
+        const raw = normalizeText(els.rawText.value);
+        if (!raw) {
+          showToast("没有可保存的文本");
+          return;
+        }
+        addNotesFromQuotes([raw]);
+      }
+
+      function render() {
+        els.navButtons.forEach((button) => {
+          button.classList.toggle("active", button.dataset.view === state.activeView);
+        });
+        els.sourceButtons.forEach((button) => {
+          button.classList.toggle("active", button.dataset.source === state.activeSource);
+        });
+        els.views.forEach((view) => {
+          view.classList.toggle("hidden", view.id !== `${state.activeView}View`);
+        });
+
+        els.sourceLabel.textContent = sourceNames[state.activeSource];
+        els.sourceLabel.className = `pill ${sourceClass[state.activeSource]}`;
+        els.flomoWebhook.value = state.settings.flomoWebhook || "";
+        els.obsidianFolder.value = state.settings.obsidianFolder || "";
+        els.ocrEndpoint.value = state.settings.ocrEndpoint || "";
+
+        renderCandidates();
+        renderNotes();
+        renderExports();
+        renderStats();
+      }
+
+      function renderStats() {
+        const books = new Set(state.notes.map((note) => note.bookTitle).filter(Boolean));
+        const today = new Date().toISOString().slice(0, 10);
+        const todayCount = state.notes.filter((note) => note.createdAt.slice(0, 10) === today).length;
+        els.pendingCount.textContent = state.candidates.filter((item) => item.selected).length;
+        els.noteCount.textContent = state.notes.length;
+        els.bookStat.textContent = books.size;
+        els.todayStat.textContent = todayCount;
+      }
+
+      function renderCandidates() {
+        const candidates = state.candidates;
+        els.candidateMeta.textContent = candidates.length ? `${candidates.length} 条候选` : "等待导入";
+        els.saveSelectedBtn.disabled = !candidates.some((item) => item.selected);
+        els.selectAllBtn.disabled = candidates.length === 0;
+        els.selectHighBtn.disabled = candidates.length === 0;
+
+        if (!candidates.length) {
+          els.candidateList.innerHTML = `<div class="empty">粘贴或导入文本后，系统会按句子长度、观点密度、历史偏好相似度生成候选。你只需要勾选值得保存的片段。</div>`;
+          return;
+        }
+
+        els.candidateList.innerHTML = candidates
+          .map(
+            (candidate) => `
+              <article class="candidate">
+                <input type="checkbox" data-candidate-id="${candidate.id}" ${candidate.selected ? "checked" : ""} aria-label="选择候选摘录" />
+                <div>
+                  <p class="quote">${escapeHtml(candidate.quote)}</p>
+                  <div class="meta-line">
+                    <span class="pill ${candidate.score >= 70 ? "score-high" : ""}">推荐分 ${candidate.score}</span>
+                    <span class="pill">${sourceNames[state.activeSource]}</span>
+                  </div>
+                </div>
+              </article>
+            `,
+          )
+          .join("");
+      }
+
+      function getFilteredNotes() {
+        const query = (els.searchInput.value || "").trim().toLowerCase();
+        const source = els.sourceFilter.value || "all";
+        return state.notes.filter((note) => {
+          const matchesSource = source === "all" || note.source === source;
+          const haystack = `${note.bookTitle} ${note.author} ${note.quote} ${note.tags.join(" ")}`.toLowerCase();
+          return matchesSource && (!query || haystack.includes(query));
+        });
+      }
+
+      function renderNotes() {
+        const notes = getFilteredNotes();
+        els.libraryMeta.textContent = `${notes.length} 条`;
+        if (!notes.length) {
+          els.noteList.innerHTML = `<div class="empty">还没有摘录。先在“收集与确认”里导入一段文本或照片 OCR 结果。</div>`;
+          return;
+        }
+
+        els.noteList.innerHTML = notes
+          .map(
+            (note) => `
+              <article class="note-card">
+                <p class="quote">${escapeHtml(note.quote)}</p>
+                <div class="meta-line">
+                  <span class="pill ${sourceClass[note.source]}">${sourceNames[note.source]}</span>
+                  <span class="pill">${escapeHtml(note.bookTitle)}</span>
+                  ${note.author ? `<span class="pill">${escapeHtml(note.author)}</span>` : ""}
+                  ${note.page ? `<span class="pill">${escapeHtml(note.page)}</span>` : ""}
+                  ${note.tags.map((tag) => `<span class="pill">#${escapeHtml(tag)}</span>`).join("")}
+                </div>
+                <div class="actions">
+                  <button class="btn ghost" data-copy-note="${note.id}">复制</button>
+                  <button class="btn danger" data-delete-note="${note.id}">删除</button>
+                </div>
+              </article>
+            `,
+          )
+          .join("");
+      }
+
+      function groupNotesByBook() {
+        const groups = new Map();
+        for (const note of state.notes) {
+          const key = `${note.bookTitle}||${note.author}`;
+          if (!groups.has(key)) groups.set(key, []);
+          groups.get(key).push(note);
+        }
+        return [...groups.values()];
+      }
+
+      function toMarkdown() {
+        const folder = state.settings.obsidianFolder || "Reading/Inbox";
+        const lines = [
+          "---",
+          `target: ${folder}`,
+          `created: ${new Date().toISOString()}`,
+          "type: reading-inbox",
+          "---",
+          "",
+          "# Reading Inbox",
+          "",
+        ];
+
+        for (const notes of groupNotesByBook()) {
+          const first = notes[0];
+          lines.push(`## ${first.bookTitle}`);
+          if (first.author) lines.push(`作者：${first.author}`);
+          lines.push("");
+          for (const note of notes) {
+            const tags = note.tags.map((tag) => `#${tag}`).join(" ");
+            const meta = [sourceNames[note.source], note.page, note.chapter, tags].filter(Boolean).join(" · ");
+            lines.push(`> ${note.quote.replace(/\n/g, "\n> ")}`);
+            if (meta) lines.push(`>`);
+            if (meta) lines.push(`> ${meta}`);
+            lines.push("");
+          }
+        }
+
+        return lines.join("\n").trim() + "\n";
+      }
+
+      function toFlomoText() {
+        return state.notes
+          .map((note) => {
+            const tags = note.tags.map((tag) => `#${tag}`).join(" ");
+            const meta = [note.bookTitle, note.author, note.page].filter(Boolean).join(" · ");
+            return `${note.quote}\n\n${meta}\n${tags}`.trim();
+          })
+          .join("\n\n---\n\n");
+      }
+
+      function renderExports() {
+        els.markdownOutput.value = toMarkdown();
+      }
+
+      async function copyText(text, message) {
+        await navigator.clipboard.writeText(text);
+        showToast(message);
+      }
+
+      function downloadMarkdown() {
+        const blob = new Blob([toMarkdown()], { type: "text/markdown;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = `reading-inbox-${new Date().toISOString().slice(0, 10)}.md`;
+        link.click();
+        URL.revokeObjectURL(url);
+      }
+
+      async function sendToFlomo() {
+        const webhook = state.settings.flomoWebhook;
+        if (!webhook) {
+          showToast("请先在设置里填写 Flomo webhook");
+          setActiveView("settings");
+          return;
+        }
+        const content = toFlomoText();
+        if (!content) {
+          showToast("没有可推送的摘录");
+          return;
+        }
+        try {
+          const response = await fetch(webhook, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ content }),
+          });
+          if (!response.ok) throw new Error(`HTTP ${response.status}`);
+          showToast("已请求推送到 Flomo");
+        } catch (error) {
+          showToast(`推送失败：${error.message}。可以先复制 Flomo 文本手动发送。`);
+        }
+      }
+
+      async function runOcrEndpoint() {
+        const endpoint = state.settings.ocrEndpoint;
+        if (!endpoint) {
+          showToast("请先在设置里填写 OCR Endpoint");
+          setActiveView("settings");
+          return;
+        }
+        if (!state.imageDataUrl) {
+          showToast("请先上传纸质书照片");
+          return;
+        }
+        try {
+          els.runOcrBtn.disabled = true;
+          els.runOcrBtn.textContent = "OCR 中...";
+          const response = await fetch(endpoint, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ imageDataUrl: state.imageDataUrl }),
+          });
+          if (!response.ok) throw new Error(`HTTP ${response.status}`);
+          const contentType = response.headers.get("content-type") || "";
+          const payload = contentType.includes("application/json")
+            ? await response.json()
+            : await response.text();
+          const text = typeof payload === "string" ? payload : payload.text;
+          if (!text) throw new Error("响应里没有 text 字段");
+          els.rawText.value = normalizeText(text);
+          showToast("OCR 文本已写入，可以生成候选摘录");
+        } catch (error) {
+          showToast(`OCR 失败：${error.message}`);
+        } finally {
+          els.runOcrBtn.disabled = false;
+          els.runOcrBtn.textContent = "调用 OCR Endpoint";
+        }
+      }
+
+      function resetImport() {
+        els.bookTitle.value = "";
+        els.author.value = "";
+        els.page.value = "";
+        els.chapter.value = "";
+        els.tags.value = "";
+        els.rawText.value = "";
+        els.fileInput.value = "";
+        state.imageDataUrl = "";
+        state.candidates = [];
+        saveState();
+        render();
+      }
+
+      function loadDemo() {
+        els.bookTitle.value = "如何阅读一本书";
+        els.author.value = "莫提默·J. 艾德勒";
+        els.page.value = "p.42";
+        els.chapter.value = "主动阅读";
+        els.tags.value = "阅读方法, 笔记系统";
+        els.rawText.value =
+          "阅读越主动，效果越好。所谓主动阅读，并不是在书页上划线越多越好，而是读者不断向文本提出问题。\n\n一个读者要真正拥有一本书，必须把自己的问题、判断和疑惑放进书里。不是所有句子都值得摘录，真正值得保存的是那些改变你理解结构的句子。\n\n如果你不能用自己的话重述作者的论证，你可能只是记住了一些漂亮的表达，而没有理解这本书。";
+        state.activeSource = "paper";
+        state.candidates = [];
+        saveState();
+        render();
+        generateCandidates();
+      }
+
+      function clearData() {
+        if (!confirm("确定清空所有本地摘录和设置？")) return;
+        state = structuredClone(defaultState);
+        localStorage.removeItem(STORAGE_KEY);
+        resetImport();
+        render();
+        showToast("已清空本地数据");
+      }
+
+      function handleFile(file) {
+        if (!file) return;
+        if (file.type.startsWith("image/")) {
+          const reader = new FileReader();
+          reader.onload = () => {
+            state.imageDataUrl = reader.result;
+            state.activeSource = "paper";
+            saveState();
+            els.previewImg.src = reader.result;
+            els.imagePreview.style.display = "block";
+            showToast("图片已保留。请粘贴 OCR 文本后生成候选");
+            render();
+          };
+          reader.readAsDataURL(file);
+          return;
+        }
+
+        const reader = new FileReader();
+        reader.onload = () => {
+          els.rawText.value = normalizeText(reader.result);
+          if (state.activeSource === "paper") state.activeSource = "ebook";
+          saveState();
+          render();
+          showToast("文本已导入");
+        };
+        reader.readAsText(file);
+      }
+
+      function saveSettings() {
+        state.settings = {
+          flomoWebhook: els.flomoWebhook.value.trim(),
+          obsidianFolder: els.obsidianFolder.value.trim() || "Reading/Inbox",
+          ocrEndpoint: els.ocrEndpoint.value.trim(),
+        };
+        saveState();
+        renderExports();
+        showToast("设置已保存");
+      }
+
+      els.navButtons.forEach((button) => {
+        button.addEventListener("click", () => setActiveView(button.dataset.view));
+      });
+
+      els.sourceButtons.forEach((button) => {
+        button.addEventListener("click", () => setActiveSource(button.dataset.source));
+      });
+
+      els.extractBtn.addEventListener("click", generateCandidates);
+      els.runOcrBtn.addEventListener("click", runOcrEndpoint);
+      els.saveSelectedBtn.addEventListener("click", saveSelectedCandidates);
+      els.saveFullBtn.addEventListener("click", saveFullText);
+      els.resetImportBtn.addEventListener("click", resetImport);
+      els.loadDemoBtn.addEventListener("click", loadDemo);
+      els.clearBtn.addEventListener("click", clearData);
+      els.copyMarkdownBtn.addEventListener("click", () => copyText(toMarkdown(), "Markdown 已复制"));
+      els.downloadMarkdownBtn.addEventListener("click", downloadMarkdown);
+      els.copyFlomoBtn.addEventListener("click", () => copyText(toFlomoText(), "Flomo 文本已复制"));
+      els.sendFlomoBtn.addEventListener("click", sendToFlomo);
+      els.saveSettingsBtn.addEventListener("click", saveSettings);
+      els.searchInput.addEventListener("input", renderNotes);
+      els.sourceFilter.addEventListener("change", renderNotes);
+      els.fileInput.addEventListener("change", (event) => handleFile(event.target.files[0]));
+
+      els.candidateList.addEventListener("change", (event) => {
+        const id = event.target.dataset.candidateId;
+        if (!id) return;
+        const candidate = state.candidates.find((item) => item.id === id);
+        if (!candidate) return;
+        candidate.selected = event.target.checked;
+        saveState();
+        renderStats();
+        renderCandidates();
+      });
+
+      els.selectAllBtn.addEventListener("click", () => {
+        state.candidates = state.candidates.map((item) => ({ ...item, selected: true }));
+        saveState();
+        renderCandidates();
+        renderStats();
+      });
+
+      els.selectHighBtn.addEventListener("click", () => {
+        state.candidates = state.candidates.map((item) => ({ ...item, selected: item.score >= 70 }));
+        saveState();
+        renderCandidates();
+        renderStats();
+      });
+
+      els.noteList.addEventListener("click", async (event) => {
+        const copyId = event.target.dataset.copyNote;
+        const deleteId = event.target.dataset.deleteNote;
+        if (copyId) {
+          const note = state.notes.find((item) => item.id === copyId);
+          if (note) await copyText(note.quote, "摘录已复制");
+        }
+        if (deleteId) {
+          state.notes = state.notes.filter((item) => item.id !== deleteId);
+          saveState();
+          render();
+          showToast("摘录已删除");
+        }
+      });
+
+      document.getElementById("dropZone").addEventListener("dragover", (event) => {
+        event.preventDefault();
+      });
+
+      document.getElementById("dropZone").addEventListener("drop", (event) => {
+        event.preventDefault();
+        handleFile(event.dataTransfer.files[0]);
+      });
+
+      render();
+    </script>
+  </body>
+</html>
